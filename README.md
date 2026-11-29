@@ -7,8 +7,8 @@ A mobile-first fitness, nutrition and food-budget companion built around sustain
 - **Account access:** Supabase email sign-up/sign-in, verification callback and password reset.
 - **Overview:** daily nutrition and spending snapshot, saved workout-day consistency, recent activity and personal rank display.
 - **Training:** workout builder, searchable exercise library, custom exercises, equipment preferences, reusable templates, weekly split planner, optional AI/smart suggestions, set/repetition/load logging, session completion and cloud-backed workout history.
-- **Nutrition:** manual food diary entries with meal type, serving description, calories, protein, carbohydrates and fat; editable entries, confirmed deletion, quick-meal favorites, user-controlled daily targets, hydration check-ins and seven-day history.
-- **Budget:** daily expense logging, category tracking, confirmed deletion and a current-day spending summary.
+- **Nutrition:** manual food diary entries with meal type, serving description, calories, protein, carbohydrates and fat; editable entries, confirmed deletion, quick-meal favorites, user-controlled daily targets, daily hydration check-ins that reset by local calendar date, seven-day summaries and date-selectable food history.
+- **Budget:** daily expense logging, category tracking, confirmed deletion, a current-day spending summary and date-selectable transaction history with per-day expense totals.
 - **Progress:** saved body-weight and optional waist check-ins, weekly comparisons, 30-day workout consistency and loaded-set trends, nutrition summaries and private device-only progress photos.
 - **Responsive UI:** mobile bottom navigation, desktop sidebar, touch-sized controls, keyboard skip navigation, clear focus states, transitions and reduced-motion support.
 - **PWA:** web app manifest, branded install icon and standalone display metadata. Offline caching is not enabled yet; authenticated fitness data is not cached by a service worker.
@@ -16,7 +16,7 @@ A mobile-first fitness, nutrition and food-budget companion built around sustain
 
 ## Data and privacy notes
 
-- Nutrition totals count only food entries the user saves. Manual nutrition values are estimates unless a verified food database is integrated.
+- Nutrition totals count only food entries the user saves. Manual nutrition values are estimates unless a verified food database is integrated. Hydration counts are device/profile-synced and reset when the local calendar date changes.
 - Calorie and macro targets are optional user-entered tracking preferences, not personalized medical prescriptions.
 - Body weight and optional waist measurements are stored together as one check-in when submitted together.
 - Workout consistency counts distinct local calendar days with at least one saved workout session. A rest day is part of sustainable training; the streak is descriptive, not a target.
@@ -59,8 +59,8 @@ The AI workout suggestion endpoint optionally uses `OPENAI_API_KEY` and `OPENAI_
 
 ## Remaining priorities
 
-- Add dated browsing, editing and export for older budget records; the current budget screen focuses on today's entries.
-- Add paginated historical food browsing beyond the seven-day summary.
+- Add bulk export and richer filtering for long budget histories.
+- Add pagination and richer filtering for long food diaries.
 - Consider private Supabase Storage for optional progress-photo sync after storage and row-level security policies are reviewed.
 - Replace local-only XP with server-validated, idempotent progression.
 - Add account data export/deletion and a dedicated settings screen.
