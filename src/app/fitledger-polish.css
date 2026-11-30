@@ -146,3 +146,39 @@ input:disabled,button:disabled{opacity:.58;cursor:not-allowed}
  .water-card{justify-content:center}
  .water-card>span{flex:1 1 100%;text-align:center}
 }
+
+/* Account settings — shared cards, clear ownership and portable data controls. */
+.profile-row{width:100%;border:0;border-top:1px solid var(--line);background:transparent;color:inherit;text-align:left;font:inherit;cursor:pointer}
+.profile-row:hover .profile-copy strong{color:var(--lime)}
+.settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:14px}
+.settings-card{min-width:0}
+.settings-account{display:flex;align-items:center;gap:12px;padding:12px;margin-bottom:16px;border:1px solid #303c2e;border-radius:12px;background:#111811}
+.settings-avatar{width:46px;height:46px;flex:0 0 46px;font-size:17px}
+.settings-account-copy{display:grid;gap:4px;min-width:0}
+.settings-account-copy strong{font-size:13px;color:var(--text)}
+.settings-account-copy span{font-size:11px;color:var(--muted);overflow-wrap:anywhere}
+.settings-form{display:grid;gap:12px}
+.settings-field{display:grid;gap:7px;min-width:0;color:#c6cdbd;font-size:11px;font-weight:650}
+.settings-field input{width:100%;min-width:0;min-height:46px;padding:0 12px;border:1px solid #394837;border-radius:10px;background:#111811;color:var(--text);font:500 14px 'DM Sans'}
+.settings-field input:focus-visible{border-color:var(--lime);box-shadow:var(--focus-ring)}
+.settings-description{margin:0;color:#b0bba9;font-size:11px;line-height:1.65}
+.settings-data-list{display:grid;gap:10px;margin-top:16px}
+.settings-data-item{display:flex;align-items:center;gap:10px;color:#c5cfbb;font-size:11px;line-height:1.4}
+.settings-data-item svg{flex:0 0 auto;color:var(--lime)}
+.settings-export-btn{width:100%;margin-top:18px}
+.settings-note{margin:12px 0 0;color:var(--muted);font-size:10px;line-height:1.65}
+.settings-status{margin:14px 2px 0;color:#c9f27a;font-size:11px;line-height:1.55}
+.settings-status.error{color:#ffb7ae}
+.settings-privacy{display:flex;align-items:flex-start;gap:12px;margin-top:14px}
+.settings-privacy>svg{flex:0 0 auto;color:var(--lime)}
+.settings-privacy h3,.settings-signout h3{margin:0 0 5px;font:700 14px Manrope}
+.settings-privacy p,.settings-signout p{margin:0;color:var(--muted);font-size:11px;line-height:1.65}
+.settings-signout{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:14px}
+.settings-danger-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:0 13px;border:1px solid #70433d;border-radius:10px;background:transparent;color:#ffb7ae;font-size:11px;font-weight:700;white-space:nowrap}
+.settings-danger-btn:hover{background:rgba(255,100,90,.08)}
+.settings-danger-btn:disabled{opacity:.55;cursor:not-allowed}
+@media(max-width:760px){
+ .settings-grid{grid-template-columns:minmax(0,1fr)}
+ .settings-signout{align-items:stretch;flex-direction:column}
+ .settings-danger-btn{width:100%;min-height:46px}
+}
