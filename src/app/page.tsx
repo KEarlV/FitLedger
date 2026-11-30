@@ -4,7 +4,7 @@ import { FormEvent, useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { getRank } from "@/lib/ranks";
 import { createClient } from "@/lib/supabase/client";
-import { Activity, ArrowRight, Bell, CalendarDays, Check, ChevronDown, Clock3, Download, Dumbbell, Flame, Home, LogOut, Mail, Menu, Plus, Settings2, ShieldCheck, Sparkles, Target, TrendingUp, Utensils, Wallet, X, Zap } from "lucide-react";
+import { Activity, ArrowRight, Bell, CalendarDays, Check, ChevronDown, Clock3, Download, Dumbbell, Flame, Home, LogOut, Menu, Plus, Settings2, ShieldCheck, Sparkles, Target, TrendingUp, UserRound, Utensils, Wallet, X, Zap } from "lucide-react";
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis, BarChart, Bar } from "recharts";
 type Tab = "Overview" | "Training" | "Nutrition" | "Budget" | "Progress" | "Settings";
 type Log = { id: number; label: string; amount: number; unit: string; time: string };
