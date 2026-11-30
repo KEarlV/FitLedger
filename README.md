@@ -10,7 +10,8 @@ A mobile-first fitness, nutrition and food-budget companion built around sustain
 - **Nutrition:** manual food diary entries with meal type, serving description, calories, protein, carbohydrates and fat; editable entries, confirmed deletion, quick-meal favorites, user-controlled daily targets, daily hydration check-ins that reset by local calendar date, seven-day summaries and date-selectable food history.
 - **Budget:** daily expense logging, category tracking, confirmed deletion, a current-day spending summary and date-selectable transaction history with per-day expense totals.
 - **Progress:** saved body-weight and optional waist check-ins, weekly comparisons, 30-day workout consistency and loaded-set trends, nutrition summaries and private device-only progress photos.
-- **Responsive UI:** mobile bottom navigation, desktop sidebar, touch-sized controls, keyboard skip navigation, clear focus states, transitions and reduced-motion support.
+- **Settings:** editable display name, account details, session sign-out and a paginated JSON export of account-owned food, budget, body and workout records plus supported local device data.
+- **Responsive UI:** mobile bottom navigation, desktop sidebar, touch-sized controls, keyboard skip navigation, clear focus states, transitions and reduced-motion support. Settings is available from the sidebar and profile control.
 - **PWA:** web app manifest, branded install icon and standalone display metadata. Offline caching is not enabled yet; authenticated fitness data is not cached by a service worker.
 - **Persistence:** browser localStorage plus Supabase profile-state sync and dedicated tables for food, budget, body metrics, workout sessions and workout sets.
 
@@ -20,7 +21,8 @@ A mobile-first fitness, nutrition and food-budget companion built around sustain
 - Calorie and macro targets are optional user-entered tracking preferences, not personalized medical prescriptions.
 - Body weight and optional waist measurements are stored together as one check-in when submitted together.
 - Workout consistency counts distinct local calendar days with at least one saved workout session. A rest day is part of sustainable training; the streak is descriptive, not a target.
-- Progress photos are resized and saved only in the current browser on the current device. They are not uploaded to Supabase or included in cross-device sync.
+- Progress photos are resized and saved only in the current browser on the current device. They are not uploaded to Supabase or included in cross-device sync; they are included in an explicit local JSON export when available.
+- Personal data export contains private account records and device-local settings/photos. Store the downloaded JSON securely; no records are deleted by exporting.
 - XP and ranks are a local motivational feature, not a verified measure of health or fitness. Server-authoritative XP and achievements remain future work.
 - The AI workout suggestion endpoint requires an authenticated Supabase user, validates the supplied exercise list, and never assigns a working weight automatically.
 
@@ -59,10 +61,9 @@ The AI workout suggestion endpoint optionally uses `OPENAI_API_KEY` and `OPENAI_
 
 ## Remaining priorities
 
-- Add bulk export and richer filtering for long budget histories.
-- Add pagination and richer filtering for long food diaries.
+- Add pagination and richer filtering for long food and budget histories.
 - Consider private Supabase Storage for optional progress-photo sync after storage and row-level security policies are reviewed.
 - Replace local-only XP with server-validated, idempotent progression.
-- Add account data export/deletion and a dedicated settings screen.
+- Add a deliberate account-data deletion flow only after retention, identity verification and irreversible-action safeguards are defined.
 - Design privacy-safe offline behavior before caching authenticated fitness data.
 - Complete real-device QA for authentication, Supabase persistence, responsive layouts, PWA installation and accessibility.
