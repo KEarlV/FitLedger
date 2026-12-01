@@ -269,7 +269,7 @@ function Settings(p:{displayName:string;email:string;onProfileUpdate:(name:strin
    </section>
   </div>
   {(message||error)&&<p className={`settings-status ${error?"error":""}`} role={error?"alert":"status"} aria-live="polite">{error||message}</p>}
-  <section className="panel-card settings-privacy"><ShieldCheck size={19}/><div><h3>Where your information lives</h3><p>Food, budget, body and workout records are associated with your signed-in account. Progress photos, quick meals and the active workout builder draft are kept in this browser on this device and are included in the export when available. FitLedger does not enable offline caching of authenticated records.</p></div></section>
+  <section className="panel-card settings-privacy"><ShieldCheck size={19}/><div><h3>Where your information lives</h3><p>Food, budget, body and workout records are associated with your signed-in account. Daily app preferences and workout drafts are backed up under your signed-in account on this browser. Quick meals and progress photos remain device-local. Older unscoped backups are retained for export but are not automatically imported, preventing one device user’s data from being loaded into another account. FitLedger does not enable offline caching of authenticated records.</p></div></section>
   <section className="panel-card settings-signout"><div><h3>Sign out</h3><p>End your FitLedger session on this device. Your saved records are not deleted.</p></div><button type="button" className="settings-danger-btn" onClick={()=>void signOut()} disabled={signingOut}>{signingOut?"Signing out…":"Sign out"} <LogOut size={15}/></button></section>
  </>;
 }
