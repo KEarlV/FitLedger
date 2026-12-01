@@ -443,9 +443,9 @@ function Nutrition(p:{protein:number;calories:number;water:number;carbs:number;f
     if(error)throw error;
     if(!user)return;
     const key="fitledger-favorite-meals:"+user.id;
+    if(active)setFavoritesOwner(user.id);
     const raw=localStorage.getItem(key);
     if(raw){const parsed=JSON.parse(raw);if(active&&Array.isArray(parsed))setFavorites(parsed);}
-    if(active)setFavoritesOwner(user.id);
    }catch(error){console.warn("Quick meal restore failed",error);}
   })();
   return()=>{active=false;};
@@ -540,9 +540,9 @@ function Progress(p:{weight:string;onSave:(v:string,waist?:number)=>Promise<bool
     if(error)throw error;
     if(!user)return;
     const key="fitledger-progress-photos:"+user.id;
+    if(active)setPhotoOwner(user.id);
     const raw=localStorage.getItem(key);
     if(raw){const parsed=JSON.parse(raw);if(active&&Array.isArray(parsed))setPhotos(parsed);}
-    if(active)setPhotoOwner(user.id);
    }catch(error){console.warn("Progress photo restore failed",error);}
   })();
   return()=>{active=false;};
