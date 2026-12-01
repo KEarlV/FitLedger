@@ -182,3 +182,25 @@ input:disabled,button:disabled{opacity:.58;cursor:not-allowed}
  .settings-signout{align-items:stretch;flex-direction:column}
  .settings-danger-btn{width:100%;min-height:46px}
 }
+
+/* Reusable meal shortcuts and recent strength bests. */
+.quick-meal-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.quick-meal-card{min-width:0;display:flex;align-items:stretch;gap:6px;padding:8px;border:1px solid #303c2e;border-radius:12px;background:linear-gradient(145deg,#1a211a,#141914)}
+.quick-meal-use{min-width:0;flex:1;display:grid;gap:5px;padding:7px;border:0;border-radius:8px;background:transparent;text-align:left}
+.quick-meal-use b{overflow-wrap:anywhere;color:var(--text);font-size:12px}
+.quick-meal-use small{color:var(--muted);font-size:10px}
+.quick-meal-use span{display:inline-flex;align-items:center;gap:5px;color:var(--lime);font-size:10px;font-weight:700}
+.quick-meal-use:hover{background:rgba(201,242,122,.055)}
+.quick-meal-remove{align-self:flex-start;flex:0 0 auto}
+.recent-best-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:10px}
+.recent-best-card{display:grid;gap:8px;min-width:0;padding:15px}
+.recent-best-card .eyebrow{overflow-wrap:anywhere;line-height:1.5}
+.recent-best-card>strong{font:800 25px Manrope;letter-spacing:-.8px;color:var(--lime);font-variant-numeric:tabular-nums}
+.recent-best-card>strong small{font:500 11px 'DM Sans';color:var(--muted);letter-spacing:0}
+.recent-best-card>span{font-size:10px;color:var(--muted)}
+@media(max-width:760px){
+ .quick-meal-grid{grid-template-columns:minmax(0,1fr)}
+ .recent-best-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .recent-best-card{padding:13px}
+ .recent-best-card>strong{font-size:22px}
+}
