@@ -21,8 +21,8 @@ A mobile-first fitness, nutrition and food-budget companion built around sustain
 - Calorie and macro targets are optional user-entered tracking preferences, not personalized medical prescriptions.
 - Body weight and optional waist measurements are stored together as one check-in when submitted together.
 - Workout consistency counts distinct local calendar days with at least one saved workout session. A rest day is part of sustainable training; the streak is descriptive, not a target.
-- Progress photos are resized and saved only in the current browser on the current device. They are not uploaded to Supabase or included in cross-device sync; they are included in an explicit local JSON export when available.
-- App-state backups and active workout-builder drafts are stored in browser localStorage under the signed-in user ID, preventing one account from restoring another account’s active session. Earlier unscoped local backups are retained and included in an explicit export, but are not automatically imported because their account ownership cannot be verified.
+- Progress photos and quick meals are saved locally in the current browser under the signed-in user ID. They are not uploaded to Supabase or included in cross-device sync; account-scoped copies are included in an explicit JSON export when available.
+- App-state backups, active workout-builder drafts, quick meals and progress photos use user-scoped localStorage keys, preventing one account from restoring another account’s session or private device media. Earlier unscoped backups are retained separately and can be downloaded only after an ownership warning; they are never automatically imported.
 - Personal data export contains private account records and device-local settings/photos. Store the downloaded JSON securely; no records are deleted by exporting.
 - XP and ranks are a local motivational feature, not a verified measure of health or fitness. Server-authoritative XP and achievements remain future work.
 - The AI workout suggestion endpoint requires an authenticated Supabase user, validates the supplied exercise list, and never assigns a working weight automatically.
