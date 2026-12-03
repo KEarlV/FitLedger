@@ -423,7 +423,9 @@ function Training({addLog}:{addLog:(l:string,a:number,u:string)=>void}){
   }catch(e){console.error("Workout history load failed",e);setMessage("Workout history could not load. Please refresh.");}
   finally{setHistoryLoading(false);}
  };
- useEffect(()=>{void loadHistory();},[]);
+ // Intentionally load the first page once on mount; subsequent pages are user-triggered.
+ // eslint-disable-next-line react-hooks/exhaustive-deps
+ useEffect(()=>{void loadHistory(true);},[]);
  const updateExercise=(index:number,key:keyof TrainingExercise,value:string)=>setExercises(old=>old.map((x,i)=>i===index?{...x,[key]:value}:x));
  const addExercise=(exercise:TrainingExercise)=>{if(exercises.some(x=>x.name.toLowerCase()===exercise.name.toLowerCase())){setMessage("That exercise is already in this workout.");return;}setExercises(old=>[...old, {...exercise}]);setExpanded(exercises.length);setShowLibrary(false);setSearch("");setMessage(exercise.name+" added to your workout.");};
  const removeExercise=(index:number)=>{setExercises(old=>old.filter((_,i)=>i!==index));setExpanded(null);};
