@@ -401,7 +401,7 @@ function Training({addLog}:{addLog:(l:string,a:number,u:string)=>void}){
    if(authError)throw authError;
    if(!user){setHistory([]);setHistoryHasMore(false);return;}
    const offset=reset?0:history.length;
-   const {data:sessions,error}=await supabase.from("workout_sessions").select("id,title,started_at").eq("user_id",user.id).order("started_at",{ascending:false}).range(offset,offset+9);
+   const {data:sessions,error}=await supabase.from("workout_sessions").select("id,title,started_at").eq("user_id",user.id).order("started_at",{ascending:false}).order("id",{ascending:false}).range(offset,offset+9);
    if(error)throw error;
    const ids=(sessions||[]).map(x=>x.id);
    const sets:{id:string;session_id:string;exercise_name:string;set_number:number;reps:number;weight_kg:number|null}[]=[];
