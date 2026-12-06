@@ -20,6 +20,17 @@ export default function FitLedger(){
  const [workoutStreak,setWorkoutStreak]=useState(0),[workoutsThisWeek,setWorkoutsThisWeek]=useState(0),[workoutDaysThisWeek,setWorkoutDaysThisWeek]=useState<string[]>([]),[consistencyLoading,setConsistencyLoading]=useState(true),[consistencyError,setConsistencyError]=useState("");
   const [displayName,setDisplayName]=useState("Your profile"),[accountEmail,setAccountEmail]=useState("");
  useEffect(()=>{
+  if(!mobileMenu)return;
+  const previousOverflow=document.body.style.overflow;
+  document.body.style.overflow="hidden";
+  const closeOnEscape=(event:KeyboardEvent)=>{if(event.key==="Escape")setMobileMenu(false);};
+  window.addEventListener("keydown",closeOnEscape);
+  return()=>{
+   document.body.style.overflow=previousOverflow;
+   window.removeEventListener("keydown",closeOnEscape);
+  };
+ },[mobileMenu]);
+ useEffect(()=>{
   let active=true;
   const applyAppState=(d:any)=>{
    setWater(d.waterDate===localDayKey(new Date())?(d.water??0):0);
@@ -145,6 +156,7 @@ export default function FitLedger(){
  return (
   <main className="app-shell">
    <a className="skip-link" href="#fitledger-content">Skip to main content</a>
+   {mobileMenu&&<button type="button" className="sidebar-backdrop" aria-label="Close navigation menu" onClick={()=>setMobileMenu(false)}/>}
    <aside id="fitledger-sidebar" className={`sidebar ${mobileMenu?"sidebar-open":""}`}>
     <div className="brand">
      <div className="brand-mark"><Activity size={19}/></div>
