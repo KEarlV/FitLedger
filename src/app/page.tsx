@@ -1,6 +1,6 @@
 "use client";
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { getRank } from "@/lib/ranks";
 import { createClient } from "@/lib/supabase/client";
@@ -149,7 +149,9 @@ export default function FitLedger(){
   },700);
   return()=>window.clearTimeout(timer);
  },[hydrated,stateOwnerReady,storageOwner,water,waterDate,protein,calories,carbs,fat,calorieGoal,proteinGoal,carbGoal,fatGoal,spent,weight,logs,xp]);
- const notify=(s:string)=>{setToast(s);window.setTimeout(()=>setToast(""),2400);};
+ const toastTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
+ useEffect(()=>()=>{if(toastTimer.current)window.clearTimeout(toastTimer.current);},[]);
+ const notify=(s:string)=>{if(toastTimer.current)window.clearTimeout(toastTimer.current);setToast(s);toastTimer.current=window.setTimeout(()=>{setToast("");toastTimer.current=null;},2400);};
  const addLog=(label:string,amount:number,unit:string)=>{setLogs(p=>[{id:Date.now(),label,amount,unit,time:"Just now"},...p].slice(0,8));notify("Activity logged.");};
  const pct=(v:number,t:number)=>Math.min(100,Math.round(v/t*100));
  const saveWeight=async(value:string,waist?:number):Promise<boolean>=>{try{const supabase=createClient();const {data:{user},error:authError}=await supabase.auth.getUser();if(authError||!user){notify("Please sign in again.");return false;}const {data,error}=await supabase.from("body_metrics").insert({user_id:user.id,weight_kg:Number(value),...(waist===undefined?{}:{waist_cm:waist}),measured_at:new Date().toISOString()}).select("id,measured_at,weight_kg,waist_cm,sleep_hours,energy_level").single();if(error||!data)throw error||new Error("No measurement was returned");setWeight(value);setMetricHistory(v=>[data as BodyMetric,...v].slice(0,30));notify(waist===undefined?"Weight check-in saved.":"Weight and waist check-in saved.");return true;}catch(error){console.error("Body check-in save failed",error);notify("Could not save your check-in. Try again.");return false;}};
