@@ -149,7 +149,7 @@ export default function FitLedger(){
   },700);
   return()=>window.clearTimeout(timer);
  },[hydrated,stateOwnerReady,storageOwner,water,waterDate,protein,calories,carbs,fat,calorieGoal,proteinGoal,carbGoal,fatGoal,spent,weight,logs,xp]);
- const toastTimer=useRef<ReturnType<typeof window.setTimeout>|null>(null);
+ const toastTimer=useRef<number|null>(null);
  useEffect(()=>()=>{if(toastTimer.current)window.clearTimeout(toastTimer.current);},[]);
  const notify=(s:string)=>{if(toastTimer.current)window.clearTimeout(toastTimer.current);setToast(s);toastTimer.current=window.setTimeout(()=>{setToast("");toastTimer.current=null;},2400);};
  const addLog=(label:string,amount:number,unit:string)=>{setLogs(p=>[{id:Date.now(),label,amount,unit,time:"Just now"},...p].slice(0,8));notify("Activity logged.");};
