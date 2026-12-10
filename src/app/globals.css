@@ -229,3 +229,21 @@
 .snapshot-card>small{font-size:10px;line-height:1.45;color:#aeb8a3}
 .snapshot-card .wide-track{margin-top:3px}
 @media(max-width:360px){.fitness-snapshot{grid-template-columns:1fr}}
+
+
+/* Keyboard and assistive-technology affordances */
+:where(a,button,input,select,textarea,[role="button"],[tabindex]:not([tabindex="-1"])):focus-visible{
+ outline:2px solid var(--lime);
+ outline-offset:3px;
+ box-shadow:0 0 0 4px rgba(200,241,105,.16);
+}
+:where(input,select,textarea){color-scheme:dark}
+:where(button,a,[role="button"]){-webkit-tap-highlight-color:transparent}
+.icon-btn,.mobile-nav button,.mobile-menu-btn,.mobile-close{min-width:40px;min-height:40px}
+.mobile-nav button{min-height:44px}
+@media(hover:hover){
+ .icon-btn:hover{border-color:#66784a;color:var(--lime)}
+}
+@media(forced-colors:active){
+ :where(a,button,input,select,textarea,[role="button"],[tabindex]:not([tabindex="-1"])):focus-visible{outline:2px solid Highlight;box-shadow:none}
+}
