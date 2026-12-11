@@ -201,7 +201,7 @@ export default function FitLedger(){
    </section>
    <nav className="mobile-nav" aria-label="Mobile navigation">
     {nav.map(({name,icon:Icon})=>(
-     <button key={name} onClick={()=>setTab(name)} aria-current={tab===name?"page":undefined} className={tab===name?"selected":""}><Icon size={19}/><span>{name==="Overview"?"Home":name}</span></button>
+     <button type="button" key={name} onClick={()=>setTab(name)} aria-current={tab===name?"page":undefined} className={tab===name?"selected":""}><Icon size={19}/><span>{name==="Overview"?"Home":name}</span></button>
     ))}
    </nav>
    <AnimatePresence>
