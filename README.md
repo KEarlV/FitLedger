@@ -62,9 +62,10 @@ The AI workout suggestion endpoint optionally uses `OPENAI_API_KEY` and `OPENAI_
 
 ## Remaining priorities
 
-- Add pagination and richer filtering for long food and budget histories.
-- Consider private Supabase Storage for optional progress-photo sync after storage and row-level security policies are reviewed.
+- Complete real-device QA for authentication, account switching, Supabase persistence, responsive layouts and PWA installation.
+- Add richer date/category filters and summaries for long food and budget histories.
+- Review private Supabase Storage for optional progress-photo sync, including storage and row-level security policies.
 - Replace local-only XP with server-validated, idempotent progression.
-- Add a deliberate account-data deletion flow only after retention, identity verification and irreversible-action safeguards are defined.
 - Design privacy-safe offline behavior before caching authenticated fitness data.
-- Complete real-device QA for authentication, Supabase persistence, responsive layouts, PWA installation and accessibility.
+- Add account-data deletion only after retention, identity verification and irreversible-action safeguards are defined.
+- Add automated tests for account-scoped storage, pagination boundaries, hydration date rollover and workout-history calculations.
