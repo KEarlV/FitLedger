@@ -42,6 +42,7 @@ Available scripts:
 
 - `npm run build` — production build, including Next.js lint/type validation.
 - `npm run lint` — ESLint.
+- `npm test` — built-in Node regression tests for rank thresholds, XP normalization, progress bounds and monotonic rank progression (Node 22.18+).
 
 ## Backend
 
