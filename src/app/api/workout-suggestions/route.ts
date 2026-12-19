@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-
-type Exercise = { name: string; muscle: string; equipment: string; kind: "weighted" | "bodyweight" | "timed"; sets: string; reps: string; weight: string };
+import { normalizeSuggestedExercises, type Exercise } from "@/lib/workout-plan";
 
 export async function POST(request: NextRequest) {
   try {
@@ -60,14 +59,7 @@ export async function POST(request: NextRequest) {
     const content = result.choices?.[0]?.message?.content;
     if (typeof content !== "string") return NextResponse.json({ error: "AI returned an empty plan." }, { status: 502 });
     const parsed = JSON.parse(content);
-    const allowedByName = new Map(allowed.map((item) => [item.name, item]));
-    const exercises: Exercise[] = Array.isArray(parsed.exercises) ? parsed.exercises.flatMap((item: Partial<Exercise>) => {
-      const original = typeof item.name === "string" ? allowedByName.get(item.name) : undefined;
-      if (!original) return [];
-      const sets = Math.max(1, Math.min(4, Math.round(Number(item.sets) || 2)));
-      const reps = Math.max(1, Math.min(60, Math.round(Number(item.reps) || 10)));
-      return [{ ...original, sets: String(sets), reps: String(reps), weight: "" }];
-    }).slice(0, 7) : [];
+    const exercises = normalizeSuggestedExercises(parsed.exercises, allowed);
     if (!exercises.length) return NextResponse.json({ error: "AI could not build a valid plan from this equipment." }, { status: 502 });
     return NextResponse.json({ title: typeof parsed.title === "string" ? parsed.title.slice(0, 60) : "Personalized workout", exercises });
   } catch {
