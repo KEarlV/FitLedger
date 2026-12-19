@@ -1,0 +1,42 @@
+export type Exercise = {
+  name: string;
+  muscle: string;
+  equipment: string;
+  kind: "weighted" | "bodyweight" | "timed";
+  sets: string;
+  reps: string;
+  weight: string;
+};
+
+const clampWholeNumber = (value: unknown, fallback: number, min: number, max: number) => {
+  const parsed = Number(value);
+  if (!Number.isFinite(parsed)) return fallback;
+  return Math.max(min, Math.min(max, Math.round(parsed)));
+};
+
+/**
+ * Treat generated output as untrusted: only exact library entries are accepted.
+ * Training loads always remain blank so the model cannot invent a user's weight.
+ */
+export function normalizeSuggestedExercises(
+  suggestions: unknown,
+  available: Exercise[],
+): Exercise[] {
+  if (!Array.isArray(suggestions)) return [];
+
+  const byName = new Map(available.map((exercise) => [exercise.name, exercise]));
+  return suggestions.flatMap((candidate: unknown) => {
+    if (!candidate || typeof candidate !== "object" || !("name" in candidate)) return [];
+    const item = candidate as { name: unknown; sets?: unknown; reps?: unknown };
+    if (typeof item.name !== "string") return [];
+    const original = byName.get(item.name);
+    if (!original) return [];
+
+    return [{
+      ...original,
+      sets: String(clampWholeNumber(item.sets, 2, 1, 4)),
+      reps: String(clampWholeNumber(item.reps, 10, 1, 60)),
+      weight: "",
+    }];
+  }).slice(0, 7);
+}

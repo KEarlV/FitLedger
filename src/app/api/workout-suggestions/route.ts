@@ -1,17 +1,32 @@
 import { NextRequest, NextResponse } from "next/server";
-
-type Exercise = { name: string; muscle: string; equipment: string; kind: "weighted" | "bodyweight" | "timed"; sets: string; reps: string; weight: string };
+import { createClient } from "@/lib/supabase/server";
+import { normalizeSuggestedExercises, type Exercise } from "@/lib/workout-plan";
 
 export async function POST(request: NextRequest) {
   try {
+    // Protect the paid AI endpoint even if middleware rules change in the future.
+    const supabase = await createClient();
+    const { data: { user }, error: authError } = await supabase.auth.getUser();
+    if (authError || !user) {
+      return NextResponse.json({ error: "Sign in to generate a workout." }, { status: 401 });
+    }
+
     const body = await request.json();
     const { goal, level, equipment, duration, availableExercises } = body ?? {};
-    if (typeof goal !== "string" || typeof level !== "string" || !Array.isArray(equipment) || !Array.isArray(availableExercises)) {
+    if (
+      typeof goal !== "string" || goal.length > 60 ||
+      typeof level !== "string" || level.length > 40 ||
+      !Array.isArray(equipment) || equipment.length > 8 ||
+      !equipment.every((item: unknown) => typeof item === "string" && item.length <= 40) ||
+      !Array.isArray(availableExercises) || availableExercises.length > 40
+    ) {
       return NextResponse.json({ error: "Invalid workout preferences." }, { status: 400 });
     }
     const allowed = (availableExercises as Exercise[]).filter((item) =>
-      item && typeof item.name === "string" && typeof item.muscle === "string" &&
-      typeof item.equipment === "string" && ["weighted", "bodyweight", "timed"].includes(item.kind) &&
+      item && typeof item.name === "string" && item.name.length > 0 && item.name.length <= 80 &&
+      typeof item.muscle === "string" && item.muscle.length <= 40 &&
+      typeof item.equipment === "string" && item.equipment.length <= 40 &&
+      ["weighted", "bodyweight", "timed"].includes(item.kind) &&
       (equipment.includes(item.equipment) || item.equipment === "Bodyweight")
     );
     if (!allowed.length) return NextResponse.json({ error: "Choose at least one equipment option." }, { status: 400 });
@@ -44,14 +59,7 @@ export async function POST(request: NextRequest) {
     const content = result.choices?.[0]?.message?.content;
     if (typeof content !== "string") return NextResponse.json({ error: "AI returned an empty plan." }, { status: 502 });
     const parsed = JSON.parse(content);
-    const allowedByName = new Map(allowed.map((item) => [item.name, item]));
-    const exercises: Exercise[] = Array.isArray(parsed.exercises) ? parsed.exercises.flatMap((item: Partial<Exercise>) => {
-      const original = typeof item.name === "string" ? allowedByName.get(item.name) : undefined;
-      if (!original) return [];
-      const sets = Math.max(1, Math.min(4, Math.round(Number(item.sets) || 2)));
-      const reps = Math.max(1, Math.min(60, Math.round(Number(item.reps) || 10)));
-      return [{ ...original, sets: String(sets), reps: String(reps), weight: "" }];
-    }).slice(0, 7) : [];
+    const exercises = normalizeSuggestedExercises(parsed.exercises, allowed);
     if (!exercises.length) return NextResponse.json({ error: "AI could not build a valid plan from this equipment." }, { status: 502 });
     return NextResponse.json({ title: typeof parsed.title === "string" ? parsed.title.slice(0, 60) : "Personalized workout", exercises });
   } catch {
