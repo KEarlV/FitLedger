@@ -9,7 +9,12 @@ export type Exercise = {
 };
 
 const clampWholeNumber = (value: unknown, fallback: number, min: number, max: number) => {
-  const parsed = Number(value);
+  const parsed =
+    typeof value === "number"
+      ? value
+      : typeof value === "string" && value.trim() !== ""
+        ? Number(value)
+        : Number.NaN;
   if (!Number.isFinite(parsed)) return fallback;
   return Math.max(min, Math.min(max, Math.round(parsed)));
 };
@@ -17,6 +22,7 @@ const clampWholeNumber = (value: unknown, fallback: number, min: number, max: nu
 /**
  * Treat generated output as untrusted: only exact library entries are accepted.
  * Training loads always remain blank so the model cannot invent a user's weight.
+ * Duplicate suggestions are collapsed to keep the generated session usable.
  */
 export function normalizeSuggestedExercises(
   suggestions: unknown,
@@ -25,12 +31,15 @@ export function normalizeSuggestedExercises(
   if (!Array.isArray(suggestions)) return [];
 
   const byName = new Map(available.map((exercise) => [exercise.name, exercise]));
+  const seen = new Set<string>();
+
   return suggestions.flatMap((candidate: unknown) => {
     if (!candidate || typeof candidate !== "object" || !("name" in candidate)) return [];
     const item = candidate as { name: unknown; sets?: unknown; reps?: unknown };
-    if (typeof item.name !== "string") return [];
+    if (typeof item.name !== "string" || seen.has(item.name)) return [];
     const original = byName.get(item.name);
     if (!original) return [];
+    seen.add(item.name);
 
     return [{
       ...original,
