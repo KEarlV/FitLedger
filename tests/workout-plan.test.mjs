@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { normalizeSuggestedExercises, type Exercise } from "../src/lib/workout-plan.ts";
+import { normalizeSuggestedExercises } from "../src/lib/workout-plan.ts";
 
-const library: Exercise[] = [
+const library = [
   { name: "Goblet squat", muscle: "Legs", equipment: "Dumbbell", kind: "weighted", sets: "3", reps: "10", weight: "" },
   { name: "Push-up", muscle: "Chest", equipment: "Bodyweight", kind: "bodyweight", sets: "3", reps: "12", weight: "" },
 ];
@@ -45,6 +45,24 @@ test("invalid numeric suggestions use conservative defaults", () => {
   assert.equal(exercise.reps, "10");
 });
 
+test("blank strings and non-numeric types use defaults instead of minimums", () => {
+  const [exercise] = normalizeSuggestedExercises([
+    { name: "Goblet squat", sets: "  ", reps: true },
+  ], library);
+  assert.equal(exercise.sets, "2");
+  assert.equal(exercise.reps, "10");
+});
+
+test("duplicate suggestions are collapsed without duplicating an exercise", () => {
+  const result = normalizeSuggestedExercises([
+    { name: "Push-up", sets: 2, reps: 8 },
+    { name: "Push-up", sets: 4, reps: 15 },
+    { name: "Goblet squat", sets: 3, reps: 10 },
+  ], library);
+  assert.deepEqual(result.map((item) => item.name), ["Push-up", "Goblet squat"]);
+  assert.equal(result[0].sets, "2");
+});
+
 test("malformed suggestions are ignored and output is capped at seven", () => {
   const suggestions = [
     null,
@@ -53,7 +71,7 @@ test("malformed suggestions are ignored and output is capped at seven", () => {
     ...Array.from({ length: 10 }, () => ({ name: "Push-up", sets: 2, reps: 8 })),
   ];
   const result = normalizeSuggestedExercises(suggestions, library);
-  assert.equal(result.length, 7);
+  assert.equal(result.length, 1);
   assert.ok(result.every((item) => item.name === "Push-up"));
 });
 
