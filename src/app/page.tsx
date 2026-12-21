@@ -3,6 +3,7 @@
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { getRank } from "@/lib/ranks";
+import { localDayKey } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/client";
 import { Activity, ArrowRight, Bell, CalendarDays, Check, ChevronDown, Clock3, Download, Dumbbell, Flame, Home, LogOut, Menu, Plus, Settings2, ShieldCheck, Sparkles, Target, TrendingUp, UserRound, Utensils, Wallet, X, Zap } from "lucide-react";
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis, BarChart, Bar } from "recharts";
@@ -14,7 +15,7 @@ type FoodEntry = {id:string;food_name:string;serving_description:string;meal_typ
 const nav: {name:Tab;icon:typeof Home}[] = [{name:"Overview",icon:Home},{name:"Training",icon:Dumbbell},{name:"Nutrition",icon:Utensils},{name:"Budget",icon:Wallet},{name:"Progress",icon:TrendingUp}];
 const money=(n:number)=>"₱"+n.toLocaleString("en-PH",{maximumFractionDigits:0});
 const todayLabel=()=>new Intl.DateTimeFormat("en-PH",{weekday:"short",month:"short",day:"2-digit"}).format(new Date()).toUpperCase();
-const localDayKey=(date:Date)=>[date.getFullYear(),String(date.getMonth()+1).padStart(2,"0"),String(date.getDate()).padStart(2,"0")].join("-");
+
 export default function FitLedger(){
  const [tab,setTab]=useState<Tab>("Overview"),[mobileMenu,setMobileMenu]=useState(false),[water,setWater]=useState(0),[waterDate,setWaterDate]=useState(""),[protein,setProtein]=useState(0),[calories,setCalories]=useState(0),[carbs,setCarbs]=useState(0),[fat,setFat]=useState(0),[calorieGoal,setCalorieGoal]=useState(0),[proteinGoal,setProteinGoal]=useState(0),[carbGoal,setCarbGoal]=useState(0),[fatGoal,setFatGoal]=useState(0),[spent,setSpent]=useState(0),[weight,setWeight]=useState(""),[toast,setToast]=useState(""),[logs,setLogs]=useState<Log[]>([]),[xp,setXp]=useState(0),[metricHistory,setMetricHistory]=useState<BodyMetric[]>([]),[foodEntries,setFoodEntries]=useState<FoodEntry[]>([]),[budgetEntries,setBudgetEntries]=useState<BudgetEntry[]>([]),[hydrated,setHydrated]=useState(false),[storageOwner,setStorageOwner]=useState<string|null>(null),[stateOwnerReady,setStateOwnerReady]=useState(false);
  const [workoutStreak,setWorkoutStreak]=useState(0),[workoutsThisWeek,setWorkoutsThisWeek]=useState(0),[workoutDaysThisWeek,setWorkoutDaysThisWeek]=useState<string[]>([]),[consistencyLoading,setConsistencyLoading]=useState(true),[consistencyError,setConsistencyError]=useState("");
