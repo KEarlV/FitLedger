@@ -78,3 +78,19 @@ test("malformed suggestions are ignored and output is capped at seven", () => {
 test("non-array model output produces an empty plan", () => {
   assert.deepEqual(normalizeSuggestedExercises({ name: "Push-up" }, library), []);
 });
+
+test("large suggestion arrays stop after seven accepted exercises", () => {
+  const extendedLibrary = Array.from({ length: 12 }, (_, index) => ({
+    name: `Exercise ${index + 1}`,
+    muscle: "Full body",
+    equipment: "Bodyweight",
+    kind: "bodyweight",
+    sets: "3",
+    reps: "10",
+    weight: "",
+  }));
+  const suggestions = extendedLibrary.map(({ name }) => ({ name, sets: 3, reps: 10 }));
+  const result = normalizeSuggestedExercises(suggestions, extendedLibrary);
+  assert.equal(result.length, 7);
+  assert.deepEqual(result.map(({ name }) => name), extendedLibrary.slice(0, 7).map(({ name }) => name));
+});
