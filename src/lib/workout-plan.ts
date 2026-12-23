@@ -22,7 +22,7 @@ const clampWholeNumber = (value: unknown, fallback: number, min: number, max: nu
 /**
  * Treat generated output as untrusted: only exact library entries are accepted.
  * Training loads always remain blank so the model cannot invent a user's weight.
- * Duplicate suggestions are collapsed to keep the generated session usable.
+ * Duplicate suggestions are collapsed and processing stops at the seven-exercise cap.
  */
 export function normalizeSuggestedExercises(
   suggestions: unknown,
@@ -32,20 +32,27 @@ export function normalizeSuggestedExercises(
 
   const byName = new Map(available.map((exercise) => [exercise.name, exercise]));
   const seen = new Set<string>();
+  const normalized: Exercise[] = [];
 
-  return suggestions.flatMap((candidate: unknown) => {
-    if (!candidate || typeof candidate !== "object" || !("name" in candidate)) return [];
+  for (const candidate of suggestions) {
+    if (!candidate || typeof candidate !== "object" || !("name" in candidate)) continue;
+
     const item = candidate as { name: unknown; sets?: unknown; reps?: unknown };
-    if (typeof item.name !== "string" || seen.has(item.name)) return [];
-    const original = byName.get(item.name);
-    if (!original) return [];
-    seen.add(item.name);
+    if (typeof item.name !== "string" || seen.has(item.name)) continue;
 
-    return [{
+    const original = byName.get(item.name);
+    if (!original) continue;
+
+    seen.add(item.name);
+    normalized.push({
       ...original,
       sets: String(clampWholeNumber(item.sets, 2, 1, 4)),
       reps: String(clampWholeNumber(item.reps, 10, 1, 60)),
       weight: "",
-    }];
-  }).slice(0, 7);
+    });
+
+    if (normalized.length === 7) break;
+  }
+
+  return normalized;
 }
