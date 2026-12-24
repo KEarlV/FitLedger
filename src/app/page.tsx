@@ -4,6 +4,7 @@ import { FormEvent, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { getRank } from "@/lib/ranks";
 import { localDayKey } from "@/lib/dates";
+import { progressPercent } from "@/lib/progress";
 import { createClient } from "@/lib/supabase/client";
 import { Activity, ArrowRight, Bell, CalendarDays, Check, ChevronDown, Clock3, Download, Dumbbell, Flame, Home, LogOut, Menu, Plus, Settings2, ShieldCheck, Sparkles, Target, TrendingUp, UserRound, Utensils, Wallet, X, Zap } from "lucide-react";
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis, BarChart, Bar } from "recharts";
@@ -154,7 +155,7 @@ export default function FitLedger(){
  useEffect(()=>()=>{if(toastTimer.current)window.clearTimeout(toastTimer.current);},[]);
  const notify=(s:string)=>{if(toastTimer.current)window.clearTimeout(toastTimer.current);setToast(s);toastTimer.current=window.setTimeout(()=>{setToast("");toastTimer.current=null;},2400);};
  const addLog=(label:string,amount:number,unit:string)=>{setLogs(p=>[{id:Date.now(),label,amount,unit,time:"Just now"},...p].slice(0,8));notify("Activity logged.");};
- const pct=(v:number,t:number)=>Math.min(100,Math.round(v/t*100));
+ const pct=progressPercent;
  const saveWeight=async(value:string,waist?:number):Promise<boolean>=>{try{const supabase=createClient();const {data:{user},error:authError}=await supabase.auth.getUser();if(authError||!user){notify("Please sign in again.");return false;}const {data,error}=await supabase.from("body_metrics").insert({user_id:user.id,weight_kg:Number(value),...(waist===undefined?{}:{waist_cm:waist}),measured_at:new Date().toISOString()}).select("id,measured_at,weight_kg,waist_cm,sleep_hours,energy_level").single();if(error||!data)throw error||new Error("No measurement was returned");setWeight(value);setMetricHistory(v=>[data as BodyMetric,...v].slice(0,30));notify(waist===undefined?"Weight check-in saved.":"Weight and waist check-in saved.");return true;}catch(error){console.error("Body check-in save failed",error);notify("Could not save your check-in. Try again.");return false;}};
  return (
   <main className="app-shell">
