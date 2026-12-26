@@ -25,3 +25,14 @@ test("formatting a day key does not mutate its date", () => {
   assert.equal(localDayKey(date), "2026-07-04");
   assert.equal(date.getTime(), timestamp);
 });
+
+test("invalid dates are rejected instead of producing malformed day keys", () => {
+  assert.throws(() => localDayKey(new Date(Number.NaN)), {
+    name: "RangeError",
+    message: "A valid date is required to create a local day key.",
+  });
+  assert.throws(() => localDayKey(null), {
+    name: "RangeError",
+    message: "A valid date is required to create a local day key.",
+  });
+});
