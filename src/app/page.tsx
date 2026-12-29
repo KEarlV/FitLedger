@@ -4,6 +4,7 @@ import { FormEvent, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { getRank } from "@/lib/ranks";
 import { localDayKey } from "@/lib/dates";
+import { hydrationForDay } from "@/lib/hydration";
 import { progressPercent } from "@/lib/progress";
 import { createClient } from "@/lib/supabase/client";
 import { Activity, ArrowRight, Bell, CalendarDays, Check, ChevronDown, Clock3, Download, Dumbbell, Flame, Home, LogOut, Menu, Plus, Settings2, ShieldCheck, Sparkles, Target, TrendingUp, UserRound, Utensils, Wallet, X, Zap } from "lucide-react";
@@ -35,8 +36,9 @@ export default function FitLedger(){
  useEffect(()=>{
   let active=true;
   const applyAppState=(d:any)=>{
-   setWater(d.waterDate===localDayKey(new Date())?(d.water??0):0);
-   setWaterDate(localDayKey(new Date()));
+   const hydration=hydrationForDay(d.water,d.waterDate,localDayKey(new Date()));
+   setWater(hydration.count);
+   setWaterDate(hydration.day);
    setProtein(d.nutritionVersion===2?(d.protein??0):0);
    setCalories(d.nutritionVersion===2?(d.calories??0):0);
    setCarbs(d.nutritionVersion===2?(d.carbs??0):0);
@@ -107,7 +109,7 @@ export default function FitLedger(){
   })();
   return()=>{active=false;};
  },[]);
- useEffect(()=>{if(!hydrated)return;const rollover=()=>{const today=localDayKey(new Date());if(waterDate!==today){setWater(0);setWaterDate(today);}};window.addEventListener("focus",rollover);document.addEventListener("visibilitychange",rollover);const interval=window.setInterval(rollover,60000);return()=>{window.removeEventListener("focus",rollover);document.removeEventListener("visibilitychange",rollover);window.clearInterval(interval);};},[hydrated,waterDate]);
+ useEffect(()=>{if(!hydrated)return;const rollover=()=>{const hydration=hydrationForDay(water,waterDate,localDayKey(new Date()));if(hydration.day!==waterDate){setWater(hydration.count);setWaterDate(hydration.day);}};window.addEventListener("focus",rollover);document.addEventListener("visibilitychange",rollover);const interval=window.setInterval(rollover,60000);return()=>{window.removeEventListener("focus",rollover);document.removeEventListener("visibilitychange",rollover);window.clearInterval(interval);};},[hydrated,water,waterDate]);
  useEffect(()=>{
   let active=true;
   (async()=>{
