@@ -6,6 +6,7 @@ import { getRank } from "@/lib/ranks";
 import { localDayKey } from "@/lib/dates";
 import { hydrationForDay } from "@/lib/hydration";
 import { progressPercent } from "@/lib/progress";
+import { summarizeWorkoutConsistency } from "@/lib/workout-consistency";
 import { createClient } from "@/lib/supabase/client";
 import { Activity, ArrowRight, Bell, CalendarDays, Check, ChevronDown, Clock3, Download, Dumbbell, Flame, Home, LogOut, Menu, Plus, Settings2, ShieldCheck, Sparkles, Target, TrendingUp, UserRound, Utensils, Wallet, X, Zap } from "lucide-react";
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis, BarChart, Bar } from "recharts";
@@ -122,15 +123,8 @@ export default function FitLedger(){
     const from=new Date(today);from.setDate(from.getDate()-370);
     const {data,error}=await supabase.from("workout_sessions").select("started_at").eq("user_id",user.id).gte("started_at",from.toISOString()).order("started_at",{ascending:false}).limit(400);
     if(error)throw error;
-    const days=new Set((data||[]).map(row=>localDayKey(new Date(row.started_at))));
-    const todayKey=localDayKey(today);
-    const yesterday=new Date(today);yesterday.setDate(yesterday.getDate()-1);
-    const cursor=days.has(todayKey)?new Date(today):yesterday;
-    let streak=0;
-    while(days.has(localDayKey(cursor))&&streak<370){streak++;cursor.setDate(cursor.getDate()-1);}
-    const weekKeys=Array.from({length:7},(_,index)=>{const day=new Date(today);day.setDate(day.getDate()-6+index);return localDayKey(day);});
-    const activeDays=weekKeys.filter(day=>days.has(day));
-    if(active){setWorkoutStreak(streak);setWorkoutsThisWeek(activeDays.length);setWorkoutDaysThisWeek(activeDays);}
+    const summary=summarizeWorkoutConsistency((data||[]).map(row=>row.started_at));
+    if(active){setWorkoutStreak(summary.streak);setWorkoutsThisWeek(summary.workoutsThisWeek);setWorkoutDaysThisWeek(summary.workoutDaysThisWeek);}
    }catch(error){console.error("Workout consistency load failed",error);if(active)setConsistencyError("Workout history is temporarily unavailable.");}
    finally{if(active)setConsistencyLoading(false);}
   })();
