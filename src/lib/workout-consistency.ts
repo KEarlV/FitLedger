@@ -1,4 +1,4 @@
-import { localDayKey } from "./dates";
+import { localDayKey } from "./dates.ts";
 
 export type WorkoutConsistency = {
   streak: number;
