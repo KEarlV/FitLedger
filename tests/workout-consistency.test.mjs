@@ -2,6 +2,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { summarizeWorkoutConsistency } from "../src/lib/workout-consistency.ts";
 
+// These fixtures use +08:00 timestamps; pin the test process to the same
+// local calendar zone so CI runners in UTC exercise the intended boundaries.
+process.env.TZ = "Asia/Manila";
+
 test("counts distinct workout days and ignores duplicate sessions", () => {
   const result = summarizeWorkoutConsistency([
     "2026-12-30T08:00:00+08:00",
